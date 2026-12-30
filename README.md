@@ -1,42 +1,73 @@
-# [Academic Kickstart](https://sourcethemes.com/academic/)
+# 宮谷和尭の研究者ウェブサイト
 
-**Academic** makes it easy to create a beautiful website for free using Markdown, Jupyter, or RStudio. Customize anything on your site with widgets, themes, and language packs. [Check out the latest demo](https://academic-demo.netlify.com/) of what you'll get in less than 10 minutes, or [view the showcase](https://sourcethemes.com/academic/#expo).
+[math.miyatani.org](https://math.miyatani.org/) のソースコードです．Astro で静的なページを生成します．
 
-**Academic Kickstart** provides a minimal template to kickstart your new website.
+## 更新するファイル
 
-- [**Get Started**](#install)
-- [View the documentation](https://sourcethemes.com/academic/docs/)
-- [Ask a question](http://discuss.gohugo.io/)
-- [Request a feature or report a bug](https://github.com/gcushen/hugo-academic/issues)
-- Updating? View the [Update Guide](https://sourcethemes.com/academic/docs/update/) and [Release Notes](https://sourcethemes.com/academic/updates/)
-- Support development of Academic:
-  - [Donate a coffee](https://paypal.me/cushen)
-  - [Become a backer on Patreon](https://www.patreon.com/cushen)
-  - [Decorate your laptop or journal with an Academic sticker](https://www.redbubble.com/people/neutreno/works/34387919-academic)
-  - [Wear the T-shirt](https://academic.threadless.com/)
+| 更新内容 | 編集先 |
+| --- | --- |
+| 所属・研究分野・連絡先 | [`src/pages/index.astro`](src/pages/index.astro) |
+| 学歴・職歴 | [`src/pages/cv.astro`](src/pages/cv.astro) |
+| 研究論文 | [`src/content/articles/`](src/content/articles/) |
+| 解説記事・書評など | [`src/content/miscellaneous/`](src/content/miscellaneous/) |
+| ナビゲーション | [`src/components/Menu.astro`](src/components/Menu.astro) |
+| 共通レイアウト・スタイル | [`BaseLayout.astro`](src/layouts/BaseLayout.astro) ・ [`global.css`](src/styles/global.css) |
 
-[![Screenshot](https://raw.githubusercontent.com/gcushen/hugo-academic/master/academic.png)](https://github.com/gcushen/hugo-academic/)
+## 業績を追加する
 
-## Install
+該当するフォルダで既存の JSON ファイルを複製し，ファイル名と内容を変更します．
+業績は **1 件につき 1 ファイル** です．[Publications](src/pages/publications.astro) が種別ごとに `date` の新しい順に並べるので，一覧ページの編集は不要です．
 
-You can choose from one of the following four methods to install:
+### 研究論文
 
-* [**one-click install using your web browser (recommended)**](https://sourcethemes.com/academic/docs/install/#install-with-web-browser)
-* [install on your computer using **Git** with the Command Prompt/Terminal app](https://sourcethemes.com/academic/docs/install/#install-with-git)
-* [install on your computer by downloading the **ZIP files**](https://sourcethemes.com/academic/docs/install/#install-with-zip)
-* [install on your computer with **RStudio**](https://sourcethemes.com/academic/docs/install/#install-with-rstudio)
+以下は [Asakura 氏との共著論文](src/content/articles/milnor-k-theory-f-isocrystals-and-syntomic-regulators.json) の例です．
 
-Then [personalize your new site](https://sourcethemes.com/academic/docs/get-started/).
+```json
+{
+  "title": "Milnor K-theory, F-isocrystals and syntomic regulators",
+  "date": "2023-05-01",
+  "coauthors": ["M. Asakura"],
+  "journal": {
+    "name": "J. Inst. Math. Jussieu",
+    "volume": "23",
+    "issue": "no. 3",
+    "year": "2024",
+    "pages": "1357-1415",
+    "doi": "https://doi.org/10.1017/S1474748023000208"
+  }
+}
+```
 
-## Ecosystem
+- `date` は並べ替えに使う日付（`YYYY-MM-DD`），`journal.year` は誌面の刊行年です．この例では一覧に **2024** と表示されます．
+- 単著の場合は `coauthors` を省きます．現在の表示では，共著者を複数登録しても最初の 1 名だけが表示されます．
+- 巻・年・ページは文字列で入力します．号がない場合は `issue` を省きます．
+- `doi` には論文タイトルのリンク先となる URL を `https://doi.org/` から入力します．
 
-* **[Academic Admin](https://github.com/sourcethemes/academic-admin):** An admin tool to import publications from BibTeX or import assets for an offline site
-* **[Academic Scripts](https://github.com/sourcethemes/academic-scripts):** Scripts to help migrate content to new versions of Academic
+### 解説記事・書評など
 
-## License
+[解説記事の例](src/content/miscellaneous/sk202607.json) または [書評の例](src/content/miscellaneous/susemi2021.json) を複製します．
+掲載誌名・年月・ページは `medium.name` にまとめ，補足があれば `description` に書きます．
+日本語の記事は `"lang": "ja"` を指定すると，題名の後に「(in Japanese)」と表示されます．
 
-Copyright 2017-present [George Cushen](https://georgecushen.com).
+入力項目の定義は [`src/content/config.ts`](src/content/config.ts)，表示の書式は [`src/components/publication_items/`](src/components/publication_items/) にあります．
 
-Released under the [MIT](https://github.com/sourcethemes/academic-kickstart/blob/master/LICENSE.md) license.
+## 手元で確認する
 
-[![Analytics](https://ga-beacon.appspot.com/UA-78646709-2/academic-kickstart/readme?pixel)](https://github.com/igrigorik/ga-beacon)
+Node.js と npm を用意し，リポジトリのルートで実行します．
+
+```sh
+npm ci
+npm run dev
+```
+
+`npm ci` は初回と依存関係の変更時に実行します．通常の更新では `npm run dev` だけで起動できます．
+ターミナルに表示された URL を開き，業績を更新した場合は `/publications/` で表示順・書誌情報・リンク先を確認します．
+
+公開前に開発サーバーを `Ctrl+C` で停止し，次のコマンドで生成結果を確認します．
+
+```sh
+npm run build
+npm run preview
+```
+
+`dist/` はビルドで生成されるため，修正は `src/` 以下で行います．
